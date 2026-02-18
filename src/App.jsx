@@ -2,12 +2,25 @@ import { languages } from "./languages";
 import React from "react";
 
 export default function App() {
-  const [word] = React.useState("React");
+  const [word] = React.useState("REACT");
+
+  const alphabets = "abcdefghijklmnopqrstuvwxyz"
+    .split("")
+    .map((alphabet, index) => {
+      return (
+        <span key={index} className="alphabet">
+          {alphabet.toUpperCase()}
+        </span>
+      );
+    });
 
   const wordArray = Array.from(word);
-
-  const letters = wordArray.map((letter) => {
-    return <span className="letter">{letter}</span>;
+  const letters = wordArray.map((letter, index) => {
+    return (
+      <span key={index} className="letter">
+        {letter.toUpperCase()}
+      </span>
+    );
   });
 
   const langs = languages.map((lang) => {
@@ -35,7 +48,8 @@ export default function App() {
         <p>Well Done</p>
       </section>
       <section className="languages">{langs}</section>
-      <section>{letters}</section>
+      <section className="word">{letters}</section>
+      <section className="alphabets">{alphabets}</section>
     </main>
   );
 }
