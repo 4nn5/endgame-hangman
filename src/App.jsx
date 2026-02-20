@@ -1,39 +1,78 @@
+import clsx from "clsx";
 import { languages } from "./languages";
 import React from "react";
 
 export default function App() {
-  const [word] = React.useState("REACT");
+  const [word] = React.useState("react");
+  const [guessedLetters, setGuessedLetters] = React.useState([]);
+
+  function appendLetter(letter) {
+    setGuessedLetters((prevLetters) =>
+      prevLetters.includes(letter) ? prevLetters : [...prevLetters, letter],
+    );
+  }
+
+  const wordArray = Array.from(word);
+
+  const wrongGuessCount = guessedLetters.filter(
+    (letter) => !wordArray.includes(letter),
+  ).length;
+
+  console.log(wrongGuessCount);
 
   const alphabets = "abcdefghijklmnopqrstuvwxyz"
     .split("")
     .map((alphabet, index) => {
+      const isGuessed = guessedLetters.includes(alphabet);
+      const isCorrect = isGuessed && word.toLowerCase().includes(alphabet);
+      const isIncorrect = isGuessed && !word.toLowerCase().includes(alphabet);
+      const className = clsx({
+        alphabet: !isGuessed,
+        correct: isCorrect,
+        wrong: isIncorrect,
+      });
       return (
-        <span key={index} className="alphabet">
+        <button
+          key={index}
+          className={className}
+          onClick={() => appendLetter(alphabet)}
+        >
           {alphabet.toUpperCase()}
-        </span>
+        </button>
       );
     });
 
-  const wordArray = Array.from(word);
   const letters = wordArray.map((letter, index) => {
     return (
       <span key={index} className="letter">
-        {letter.toUpperCase()}
+        {guessedLetters.includes(letter) ? letter.toUpperCase() : ""}
       </span>
     );
   });
 
-  const langs = languages.map((lang) => {
+  const langs = languages.map((lang, index) => {
     const styles = {
       backgroundColor: lang.backgroundColor,
       color: lang.color,
     };
     return (
-      <span className="chip" key={lang.name} style={styles}>
+      <span
+        className={wrongGuessCount > index ? "chip lost" : "chip"}
+        key={lang.name}
+        style={styles}
+      >
         {lang.name}
       </span>
     );
   });
+
+  const isGameLost = wrongGuessCount >= languages.length - 1;
+  const isGameWon = word
+    .split("")
+    .every((letter) => guessedLetters.includes(letter));
+
+  const isGameOver = isGameLost || isGameWon;
+
   return (
     <main>
       <header>
@@ -50,6 +89,7 @@ export default function App() {
       <section className="languages">{langs}</section>
       <section className="word">{letters}</section>
       <section className="alphabets">{alphabets}</section>
+      {isGameOver && <button className="new-game">New Game</button>}
     </main>
   );
 }
