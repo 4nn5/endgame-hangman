@@ -1,10 +1,11 @@
 import clsx from "clsx";
 import { languages } from "./languages";
 import React from "react";
-import { getFarewellText } from "./farewell";
+import { getFarewellText, getRandomWord } from "./farewell";
 
 export default function App() {
-  const [word] = React.useState("react");
+  const randomWord = getRandomWord();
+  const [word] = React.useState(randomWord);
   const [guessedLetters, setGuessedLetters] = React.useState([]);
 
   function appendLetter(letter) {
@@ -13,6 +14,7 @@ export default function App() {
     );
   }
 
+  const lastGuessedLetter = guessedLetters[guessedLetters.length - 1];
   const wordArray = Array.from(word);
 
   const wrongGuessCount = guessedLetters.filter(
@@ -31,8 +33,6 @@ export default function App() {
     farewell: !isGameOver && wrongGuessCount > 0,
   });
 
-  console.log(wrongGuessCount);
-
   const alphabets = "abcdefghijklmnopqrstuvwxyz"
     .split("")
     .map((alphabet, index) => {
@@ -49,7 +49,9 @@ export default function App() {
           key={index}
           className={className}
           onClick={() => appendLetter(alphabet)}
+          aria-disabled={guessedLetters.includes(alphabet)}
           disabled={isGameOver}
+          aria-label={`Letter ${alphabet}`}
         >
           {alphabet.toUpperCase()}
         </button>
@@ -89,7 +91,7 @@ export default function App() {
           from Assembly!
         </p>
       </header>
-      <section className={sectionClass}>
+      <section aria-live="polite" role="status" className={sectionClass}>
         {!isGameOver &&
           wrongGuessCount > 0 &&
           wrongGuessCount < languages.length - 1 && (
@@ -110,6 +112,24 @@ export default function App() {
       </section>
       <section className="languages">{langs}</section>
       <section className="word">{letters}</section>
+      <section className="sr-only" aria-live="polite" role="status">
+        <p>
+          {word.includes(lastGuessedLetter)
+            ? `Correct! The letter ${lastGuessedLetter} is in the word.`
+            : `Sorry, the letter ${lastGuessedLetter} is not in the word.`}
+          You have {languages.length - 1} attempts left.
+        </p>
+        <p>
+          Current word:{" "}
+          {word
+            .split("")
+            .map((letter) =>
+              guessedLetters.includes(letter) ? letter + "." : "blank.",
+            )
+            .join(" ")}
+        </p>
+      </section>
+
       <section className="alphabets">{alphabets}</section>
       {isGameOver && <button className="new-game">New Game</button>}
     </main>
