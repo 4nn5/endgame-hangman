@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { languages } from "./languages";
 import React from "react";
+import { getFarewellText } from "./farewell";
 
 export default function App() {
   const [word] = React.useState("react");
@@ -17,6 +18,18 @@ export default function App() {
   const wrongGuessCount = guessedLetters.filter(
     (letter) => !wordArray.includes(letter),
   ).length;
+
+  const isGameLost = wrongGuessCount >= languages.length - 1;
+  const isGameWon = word
+    .split("")
+    .every((letter) => guessedLetters.includes(letter));
+
+  const isGameOver = isGameLost || isGameWon;
+  const sectionClass = clsx("status", {
+    won: isGameWon,
+    lost: isGameLost,
+    farewell: !isGameOver && wrongGuessCount > 0,
+  });
 
   console.log(wrongGuessCount);
 
@@ -36,6 +49,7 @@ export default function App() {
           key={index}
           className={className}
           onClick={() => appendLetter(alphabet)}
+          disabled={isGameOver}
         >
           {alphabet.toUpperCase()}
         </button>
@@ -66,13 +80,6 @@ export default function App() {
     );
   });
 
-  const isGameLost = wrongGuessCount >= languages.length - 1;
-  const isGameWon = word
-    .split("")
-    .every((letter) => guessedLetters.includes(letter));
-
-  const isGameOver = isGameLost || isGameWon;
-
   return (
     <main>
       <header>
@@ -82,9 +89,24 @@ export default function App() {
           from Assembly!
         </p>
       </header>
-      <section className="status">
-        <h2>You Win!</h2>
-        <p>Well Done</p>
+      <section className={sectionClass}>
+        {!isGameOver &&
+          wrongGuessCount > 0 &&
+          wrongGuessCount < languages.length - 1 && (
+            <p>{getFarewellText(languages[wrongGuessCount - 1].name)}</p>
+          )}
+        {isGameWon && (
+          <>
+            <h2>You Win!</h2>
+            <p>Well Done.</p>
+          </>
+        )}
+        {isGameLost && (
+          <>
+            <h2>Game Over!</h2>
+            <p>You lose! Better start learning Assembly.</p>
+          </>
+        )}
       </section>
       <section className="languages">{langs}</section>
       <section className="word">{letters}</section>
