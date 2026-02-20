@@ -113,6 +113,10 @@ span.letter {
   border-bottom: 1px solid #f9f4da;
 }
 
+span.letter.missed-letter{
+  color: #ec5d49;
+}
+
 section.alphabets {
   display: flex;
   flex-wrap: wrap;

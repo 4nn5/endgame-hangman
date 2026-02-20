@@ -2,10 +2,11 @@ import clsx from "clsx";
 import { languages } from "./languages";
 import React from "react";
 import { getFarewellText, getRandomWord } from "./farewell";
+import Confetti from "react-confetti";
 
 export default function App() {
-  const randomWord = getRandomWord();
-  const [word] = React.useState(randomWord);
+  const randomWord = () => getRandomWord();
+  const [word, setWord] = React.useState(randomWord);
   const [guessedLetters, setGuessedLetters] = React.useState([]);
 
   function appendLetter(letter) {
@@ -59,9 +60,14 @@ export default function App() {
     });
 
   const letters = wordArray.map((letter, index) => {
+    const shouldRevealLetter = isGameLost || guessedLetters.includes(letter);
+    const letterClassName = clsx(
+      "letter",
+      isGameLost && !guessedLetters.includes(letter) && "missed-letter",
+    );
     return (
-      <span key={index} className="letter">
-        {guessedLetters.includes(letter) ? letter.toUpperCase() : ""}
+      <span key={index} className={letterClassName}>
+        {shouldRevealLetter ? letter.toUpperCase() : ""}
       </span>
     );
   });
@@ -82,8 +88,14 @@ export default function App() {
     );
   });
 
+  function runNewGame() {
+    setGuessedLetters([]);
+    setWord(() => getRandomWord());
+  }
+
   return (
     <main>
+      {isGameWon && <Confetti />}
       <header>
         <h1>Assembly Endgame</h1>
         <p>
@@ -131,7 +143,11 @@ export default function App() {
       </section>
 
       <section className="alphabets">{alphabets}</section>
-      {isGameOver && <button className="new-game">New Game</button>}
+      {isGameOver && (
+        <button className="new-game" onClick={runNewGame}>
+          New Game
+        </button>
+      )}
     </main>
   );
 }
